@@ -1,0 +1,50 @@
+--- a/vendor/hyva-themes/commerce-module-media-optimization/src/Service/Resize/GDResizeEngine.php	2026-04-28 08:36:44.341019458 +0100
++++ b/vendor/hyva-themes/commerce-module-media-optimization/src/Service/Resize/GDResizeEngine.php	2026-04-28 08:37:24.632555707 +0100
+@@ -32,6 +32,22 @@
+     public function getCurrentSize(string $originPath): array
+     {
+         $mediaDirectory = $this->filesystem->getDirectoryWrite(DirectoryList::MEDIA);
++        $imageInfo = getimagesize($mediaDirectory->getAbsolutePath($originPath));
++
++        if (is_array($imageInfo) && isset($imageInfo[0], $imageInfo[1])) {
++            return [
++                'height' => $imageInfo[1],
++                'width' => $imageInfo[0]
++            ];
++        }
++
++        $this->logger->warning(
++            'Could not call getimagesize on file, using inefficient full file load',
++            [
++                'filepath' => $originPath
++            ]
++        );
++
+         $imageString = $mediaDirectory->readFile($originPath);
+
+         $imageInfo = getimagesizefromstring($imageString);
+--- a/vendor/hyva-themes/commerce-module-media-optimization/src/Service/Resize/ImagickResizeEngine.php	2026-04-28 08:33:30.388176563 +0100
++++ b/vendor/hyva-themes/commerce-module-media-optimization/src/Service/Resize/ImagickResizeEngine.php	2026-04-28 08:34:17.183194296 +0100
+@@ -33,6 +33,22 @@
+     public function getCurrentSize(string $originPath): array
+     {
+         $mediaDirectory = $this->filesystem->getDirectoryWrite(DirectoryList::MEDIA);
++        $imageInfo = getimagesize($mediaDirectory->getAbsolutePath($originPath));
++
++        if (is_array($imageInfo) && isset($imageInfo[0], $imageInfo[1])) {
++            return [
++                'height' => $imageInfo[1],
++                'width' => $imageInfo[0]
++            ];
++        }
++
++        $this->logger->warning(
++            'Could not call getimagesize on file, using inefficient full file load',
++            [
++                'filepath' => $originPath
++            ]
++        );
++
+         $imageString = $mediaDirectory->readFile($originPath);
+
+         $image = new Imagick();
